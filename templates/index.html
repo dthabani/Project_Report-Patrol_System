@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>B-Max Dashboard</title>
+  <link rel="stylesheet" href="../static/style.css">
+</head>
+
+<body>
+  <div class="container">
+    <header class="main-header">
+      <h1>B-Max Live Feed</h1>
+    </header>
+
+    <section class="logs">
+      <h2>Event Logs</h2>
+      <div class="logs-container">
+        <div class="log-header">
+          <span class="h-ts">Timestamp</span>
+          <span class="h-label">Label</span>
+          <span class="h-conf">Confidence</span>
+          <span class="h-loc">Location</span>
+        </div>
+        <ul id="log-list"></ul>
+      </div>
+    </section>
+
+    <section class="stream">
+      <h2>Live Stream</h2>
+      <!-- Live video stream -->
+      <img src="http://192.168.1.115:5000/video_feed" width="640" height="480" />
+    </section>
+  </div>
+
+  <script>
+    // Get event logs from backend and update UI
+    function updateEventLogs() {
+      fetch('http://192.168.1.115:5000/get_logs')
+        .then(response => {
+          if (!response.ok) {
+            console.error("Network response failed with status:", response.status);
+            throw new Error('Network response was not ok');
+          }
+          return response.json();
+        })
+        .then(data => {
+          const logList = document.getElementById('log-list');
+          logList.innerHTML = ''; 
+
+          // Check response structure
+          if (!data.logs || !Array.isArray(data.logs)) {
+              console.error("API returned invalid data structure:", data);
+              return; 
+          }
+
+          // Render each log entry
+          data.logs.forEach(log => {
+            const li = document.createElement('li');
+            try {
+                const confidencePercentage = (parseFloat(log.confidence) * 100).toFixed(1);
+                li.innerHTML = `
+                  <span class="log-ts">${log.timestamp}</span>
+                  <strong class="log-label">${log.label}</strong>
+                  <span class="log-conf">${confidencePercentage}%</span>
+                  <span class="log-location">(${log.location})</span>
+                `;
+                logList.appendChild(li);
+            } catch (e) {
+                console.error("Failed to render log item:", log, e);
+            }
+          });
+        })
+        .catch(error => console.error('Error fetching or processing logs:', error));
+    }
+
+    // Initial log load and refresh every 3 seconds
+    updateEventLogs(); 
+    setInterval(updateEventLogs, 3000); 
+
+    // Remove a task by ID and reload page
+    function removeTask(taskId) {
+      fetch(`/remove-task/${taskId}`, { method: "POST" })
+        .then(() => window.location.reload());
+    }
+  </script>
+</body>
+</html>
