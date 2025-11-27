@@ -29,14 +29,14 @@
     <section class="stream">
       <h2>Live Stream</h2>
       <!-- Live video stream -->
-      <img src="http://192.168.1.115:5000/video_feed" width="640" height="480" />
+      <img src="http://<JETSON_NANO_IP_ADDRESS>/video_feed" width="640" height="480" /> <!-- Update with actual IP -->
     </section>
   </div>
 
   <script>
     // Get event logs from backend and update UI
     function updateEventLogs() {
-      fetch('http://192.168.1.115:5000/get_logs')
+      fetch('http://<JETSON_NANO_IP_ADDRESS>/get_logs') // Update with actual IP
         .then(response => {
           if (!response.ok) {
             console.error("Network response failed with status:", response.status);

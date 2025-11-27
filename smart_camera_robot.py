@@ -398,7 +398,7 @@ def index():
     return render_template(
         'index.html',
         event_logs=[],
-        location="B-Max Warehouse 192.168.1.115"
+        location="B-Max Warehouse <JETSON_NANO_IP_ADDRESS>"  # Replace with actual IP
     )
 
 
